@@ -1,0 +1,117 @@
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="max-w-4xl mx-auto px-4">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Posts CRUD Application</h1>
+      <p class="text-gray-600">Create, read, update, and delete posts with Angular 18 and TailwindCSS</p>
+    </div>
+
+    <!-- Add Post Button -->
+    <div class="mb-6">
+      <button
+        (click)="showCreateForm()"
+        class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200"
+      >
+        Add New Post
+      </button>
+    </div>
+
+    <!-- Post Form Modal -->
+    @if (showForm()) {
+      <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+          <h2 class="text-xl font-semibold mb-4">
+            {{ editingPost() ? 'Edit Post' : 'Create New Post' }}
+          </h2>
+
+          <form [formGroup]="postForm" (ngSubmit)="onSubmit()">
+            <div class="mb-4">
+              <label for="title" class="block text-sm font-medium text-gray-700 mb-2">Title</label>
+              <input
+                id="title"
+                type="text"
+                formControlName="title"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter post title"
+              />
+              @if (postForm.get('title')?.invalid && postForm.get('title')?.touched) {
+                <p class="text-red-500 text-sm mt-1">Title is required (min 3 characters)</p>
+              }
+            </div>
+
+            <div class="mb-6">
+              <label for="body" class="block text-sm font-medium text-gray-700 mb-2">Content</label>
+              <textarea
+                id="body"
+                formControlName="body"
+                rows="4"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter post content"
+              ></textarea>
+              @if (postForm.get('body')?.invalid && postForm.get('body')?.touched) {
+                <p class="text-red-500 text-sm mt-1">Content is required (min 10 characters)</p>
+              }
+            </div>
+
+            <div class="flex gap-2 justify-end">
+              <button
+                type="button"
+                (click)="hideForm()"
+                class="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors duration-200"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                [disabled]="postForm.invalid"
+                class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
+              >
+                {{ editingPost() ? 'Update' : 'Create' }} Post
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+    <!-- Posts List -->
+    <div class="space-y-4">
+      @if (posts().length === 0) {
+        <div class="text-center py-12">
+          <div class="text-gray-400 text-lg">No posts available</div>
+          <p class="text-gray-500 mt-2">Create your first post to get started!</p>
+        </div>
+      } @else {
+        @for (post of posts(); track post.id) {
+          <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+            <div class="flex justify-between items-start mb-3">
+              <h3 class="text-xl font-semibold text-gray-900">{{ post.title }}</h3>
+              <div class="flex gap-2 ml-4">
+                <button
+                  (click)="showEditForm(post)"
+                  class="text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors duration-200"
+                >
+                  Edit
+                </button>
+                <button
+                  (click)="deletePost(post.id!)"
+                  class="text-red-600 hover:text-red-800 font-medium text-sm transition-colors duration-200"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+
+            <p class="text-gray-700 mb-3 leading-relaxed">{{ post.body }}</p>
+
+            @if (post.created_at) {
+              <div class="text-sm text-gray-500">
+                Created: {{ post.created_at | date:'medium' }}
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>
